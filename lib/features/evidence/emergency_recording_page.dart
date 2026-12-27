@@ -2,35 +2,56 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/backend.dart';
+import '../../core/services/services.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_button.dart';
 
 /// Purpose: start and stop an emergency recording.
-/// Demo timer only. Real audio/video capture needs device permissions
-/// and is planned for Phase 7.
+/// This is a demo timer: when you stop, one evidence item is saved to the
+/// vault with the recorded length. Real audio/video capture needs device
+/// permissions and comes in the next phase.
 class EmergencyRecordingPage extends StatefulWidget {
   const EmergencyRecordingPage({super.key});
 
   @override
-  State<EmergencyRecordingPage> createState() =>
-      _EmergencyRecordingPageState();
+  State<EmergencyRecordingPage> createState() => _EmergencyRecordingPageState();
 }
 
 class _EmergencyRecordingPageState extends State<EmergencyRecordingPage> {
   Timer? _timer;
   int _elapsedSeconds = 0;
   bool _isRecording = false;
+  bool _isSaving = false;
 
-  void _toggleRecording() {
+  Future<void> _toggleRecording() async {
+    if (_isSaving) return;
+
     if (_isRecording) {
       _timer?.cancel();
-      setState(() => _isRecording = false);
+      setState(() {
+        _isRecording = false;
+        _isSaving = true;
+      });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Recording stopped. Evidence saved (demo).'),
-        ),
-      );
+      try {
+        await backend.saveEvidence(
+          title: 'Emergency recording',
+          type: 'audio',
+          durationSeconds: _elapsedSeconds,
+        );
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Recording stopped. Evidence saved to your vault.')),
+        );
+      } on BackendException catch (error) {
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
       return;
     }
 
@@ -91,15 +112,20 @@ class _EmergencyRecordingPageState extends State<EmergencyRecordingPage> {
             ),
             const Spacer(),
             AppButton(
-              label: _isRecording ? 'Stop Recording' : 'Start Recording',
+              label: _isSaving
+                  ? 'Saving...'
+                  : _isRecording
+                      ? 'Stop Recording'
+                      : 'Start Recording',
               icon: _isRecording ? Icons.stop : Icons.fiber_manual_record,
               backgroundColor: AppColors.emergency,
-              onPressed: _toggleRecording,
+              onPressed: _isSaving ? null : _toggleRecording,
             ),
             const SizedBox(height: 16),
             const Text(
-              'Demo: the timer works, but real audio/video capture needs '
-              'device permissions. Planned for Phase 7.',
+              'Demo: the timer works and the item is saved to your vault. '
+              'Real audio/video capture needs device permissions and comes '
+              'in the next phase.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),

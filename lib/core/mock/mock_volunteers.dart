@@ -1,6 +1,6 @@
 import '../../models/volunteer.dart';
 
-/// Sample data only. Verification and nearby search come from the backend.
+/// Sample data only. Used in demo mode when Firebase is not configured.
 const List<NearbyVolunteer> mockVolunteers = [
   NearbyVolunteer(id: 'v001', name: 'Meera Joshi', distanceKm: 0.4),
   NearbyVolunteer(id: 'v002', name: 'Kavya Deshmukh', distanceKm: 1.2),

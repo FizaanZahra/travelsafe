@@ -12,4 +12,23 @@ class Guardian {
     required this.phone,
     this.verified = false,
   });
+
+  factory Guardian.fromMap(String id, Map<String, dynamic> map) {
+    return Guardian(
+      id: id,
+      name: map['name'] as String? ?? '',
+      relation: map['relation'] as String? ?? 'Guardian',
+      phone: map['phone'] as String? ?? '',
+      verified: map['verified'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'relation': relation,
+      'phone': phone,
+      'verified': verified,
+    };
+  }
 }

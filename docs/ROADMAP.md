@@ -33,28 +33,30 @@
 | BE2 | SOS API, silent protection API, guardian/police/volunteer alerts, notifications |
 | BE3 | Location updates, live tracking, journey history, evidence metadata and storage, Reach Safe status, safety timer logic |
 
-### Backend stack decision (Phase 5)
+### Backend stack decision (final)
 
-- Server: **Node.js + Express** (JavaScript).
-- Database: **SQLite** with `better-sqlite3`. One file, no server or cloud
-  account needed. Can move to PostgreSQL or MySQL later.
-- Login: JWT tokens. Passwords are stored as bcrypt hashes only.
-- File uploads: `multer`, stored in `backend/uploads/` (not in git).
+- Backend and database: **Firebase** (Firebase Authentication + Cloud
+  Firestore). Decision: use Firebase only, because it is managed, free to
+  start, and ready for publishing.
+- Login: Firebase Authentication, email + password.
+- Data: Firestore collections `users`, `guardians`, `journeys`,
+  `emergencies`, `notifications`, `evidence`, `trackingSessions`,
+  `volunteers`. Rules in `firestore.rules` (owner-only access).
+- Keys: `firebase.env.json` (not in git). See `docs/FIREBASE_SETUP.md`.
+- No custom backend server is needed. The Flutter app talks to Firebase
+  directly through the service layer in `lib/core/services/`.
 
-Backend code is in `backend/`. See `backend/README.md` for setup and run
-steps. Each member owns their route file:
+Who owns what in the Firebase version:
 
-| Member | Route files (`backend/src/routes/`) |
-|--------|-------------------------------------|
-| BE1 | `auth.routes.js`, `guardians.routes.js` |
-| BE2 | `emergencies.routes.js`, `notifications.routes.js`, `volunteers.routes.js` |
-| BE3 | `tracking.routes.js`, `journeys.routes.js`, `evidence.routes.js` |
+| Area | Files | Owner |
+|------|-------|-------|
+| Firebase config + start | `lib/main.dart`, `lib/core/config/firebase_config.dart` | Team Lead |
+| Data layer (users, guardians, journeys, emergencies, evidence, volunteers) | `lib/core/services/backend.dart`, `firebase_backend.dart` | BE1 (review BE2/BE3) |
+| Security rules | `firestore.rules` | BE1 |
+| Models | `lib/models/` | Backend lead |
 
-Shared backend files (Team Lead / Backend Lead only): `src/server.js`,
-`src/app.js`, `src/config.js`, `src/db/`, `src/middleware/`, `src/utils/`,
-`src/routes/index.js`, `package.json`.
-
-Backend tests: `cd backend && npm test` (uses an in-memory database).
+Note: the old Node.js + SQLite API in `backend/` is kept for reference
+only. The app does not call it any more.
 
 ## 4. Flutter folder structure
 

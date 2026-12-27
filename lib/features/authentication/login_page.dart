@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/services/backend.dart';
 import '../../core/services/services.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
 
-/// Purpose: log an existing user into TravelSafe.
+/// Purpose: log an existing user into TravelSafe (Firebase Authentication).
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -19,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -30,16 +33,27 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
-    await authService.login(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    try {
+      await backend.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false);
+      Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false);
+    } on BackendException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = error.message;
+      });
+    }
   }
 
   @override
@@ -96,6 +110,29 @@ class _LoginPageState extends State<LoginPage> {
                     return null;
                   },
                 ),
+                if (_errorMessage != null) ...[
+                  const SizedBox(height: 16),
+                  AppCard(
+                    color: AppColors.emergency.withValues(alpha: 0.08),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: AppColors.emergency,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            _errorMessage!,
+                            style: const TextStyle(color: AppColors.emergency),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 28),
                 AppButton(
                   label: _isLoading ? 'Logging in...' : 'Login',
@@ -114,13 +151,16 @@ class _LoginPageState extends State<LoginPage> {
                     child: const Text('New to TravelSafe? Create account'),
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Demo mode: the backend is not connected yet. Any valid '
-                  'email and a 6+ character password will log you in.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                ),
+                if (backend.isDemoMode) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Demo mode: Firebase is not configured. Any valid email '
+                    'and a 6+ character password will log you in, and data '
+                    'is not saved.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ],
               ],
             ),
           ),

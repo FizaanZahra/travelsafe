@@ -17,7 +17,17 @@ Update this file (or tell the Team Lead) when the status of a task changes.
 | Travel Mode, Safety Timer, Emergency Actions, SOS, Silent Protection, Fake Call UI | FE2 | frontend/member2 | `features/travel_mode/`, `features/emergency/` | COMPLETED (mock) | shared widgets |
 | Live Tracking, Evidence Vault, Recording, Journey History, Reach Safe, Volunteers UI | FE3 | frontend/member3 | `features/tracking/`, `features/evidence/`, `features/journey/`, `features/volunteers/` | COMPLETED (mock) | shared widgets |
 
-## Phase 4 – frontend completion (next)
+## Firebase migration (completed)
+
+| Task | Owner | Branch | Main files | Status | Dependency |
+|------|-------|--------|------------|--------|------------|
+| Switch database/backend to Firebase Auth + Firestore | Lead | develop | `lib/main.dart`, `lib/core/services/`, `firestore.rules`, `lib/core/config/firebase_config.dart` | COMPLETED (code) | Firebase project keys from user |
+| Connect all screens to real data (login, register, guardians, dashboard, SOS, silent, timer, journeys, evidence, volunteers, tracking) | Lead + FE1/FE2/FE3 | develop | `lib/features/**` | COMPLETED | service layer |
+| Android app id `com.travelsafe.app` + internet permission | Lead | develop | `android/app/` | COMPLETED | none |
+| Create Firebase project, enable Email/Password, create Firestore, publish rules, fill `firebase.env.json` | Team Lead (with user) | none | Firebase Console | TODO | Google account |
+| Build release app bundle + Play Store upload | Lead | main | `android/`, `docs/PUBLISHING.md` | TODO | Firebase keys, signing key, Play Console |
+
+## Phase 4 – frontend completion
 
 | Task | Owner | Branch | Main files | Status | Dependency |
 |------|-------|--------|------------|--------|------------|

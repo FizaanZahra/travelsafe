@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/backend.dart';
+import '../../core/services/services.dart';
 
+/// Purpose: countdown timer for a journey. Starting it saves a journey in
+/// the database. When the timer ends, the journey is marked "alert_raised".
 class SafetyTimerPage extends StatefulWidget {
   final int initialMinutes;
 
@@ -16,6 +20,8 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
   Timer? _timer;
   late int _secondsRemaining;
   bool _isRunning = false;
+  bool _isStarting = false;
+  String? _journeyId;
 
   @override
   void initState() {
@@ -31,20 +37,58 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
         '${seconds.toString().padLeft(2, '0')}';
   }
 
-  void _startTimer() {
-    if (_isRunning) return;
+  Future<void> _startTimer() async {
+    if (_isRunning || _isStarting) return;
+    setState(() => _isStarting = true);
 
-    setState(() => _isRunning = true);
+    try {
+      final journey = await backend.startJourney(
+        from: 'Start point',
+        to: 'Destination',
+        timerMinutes: widget.initialMinutes,
+      );
+      _journeyId = journey.id;
+    } on BackendException catch (error) {
+      if (!mounted) return;
+      setState(() => _isStarting = false);
+      _showMessage(error.message);
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _isStarting = false;
+      _isRunning = true;
+      _secondsRemaining = widget.initialMinutes * 60;
+    });
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining == 0) {
+      if (_secondsRemaining <= 1) {
         timer.cancel();
-        setState(() => _isRunning = false);
-        _showMessage('Safety timer finished.');
+        if (!mounted) return;
+        setState(() {
+          _secondsRemaining = 0;
+          _isRunning = false;
+        });
+        _finishTimer();
       } else {
         setState(() => _secondsRemaining--);
       }
     });
+  }
+
+  Future<void> _finishTimer() async {
+    final journeyId = _journeyId;
+    _journeyId = null;
+
+    try {
+      if (journeyId != null) {
+        await backend.markJourneyAlert(journeyId);
+      }
+      _showMessage('Safety timer finished. Your guardians were alerted.');
+    } on BackendException catch (error) {
+      _showMessage(error.message);
+    }
   }
 
   void _resetTimer() {
@@ -71,15 +115,12 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final busy = _isRunning || _isStarting;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Safety Timer'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text('Safety Timer')),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -111,8 +152,14 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _isRunning ? null : _startTimer,
-                  child: Text(_isRunning ? 'Timer Running' : 'Start Timer'),
+                  onPressed: busy ? null : _startTimer,
+                  child: Text(
+                    _isStarting
+                        ? 'Starting...'
+                        : _isRunning
+                            ? 'Timer Running'
+                            : 'Start Timer',
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -122,6 +169,13 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
                   onPressed: _resetTimer,
                   child: const Text('Reset Timer'),
                 ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Starting the timer saves a journey. When time runs out, '
+                'the journey is marked as an alert.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ),

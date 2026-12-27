@@ -10,4 +10,17 @@ class AppUser {
     required this.email,
     required this.phone,
   });
+
+  factory AppUser.fromMap(String id, Map<String, dynamic> map) {
+    return AppUser(
+      id: id,
+      fullName: map['fullName'] as String? ?? '',
+      email: map['email'] as String? ?? '',
+      phone: map['phone'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {'fullName': fullName, 'email': email, 'phone': phone};
+  }
 }

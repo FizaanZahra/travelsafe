@@ -2,11 +2,38 @@ import 'package:flutter/material.dart';
 import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/services/backend.dart';
+import '../../core/services/services.dart';
 
 /// Purpose: quick menu for the three emergency actions.
 /// S = SOS, P = Silent Protection, F = Fake Call.
-class EmergencyActionsPage extends StatelessWidget {
+class EmergencyActionsPage extends StatefulWidget {
   const EmergencyActionsPage({super.key});
+
+  @override
+  State<EmergencyActionsPage> createState() => _EmergencyActionsPageState();
+}
+
+class _EmergencyActionsPageState extends State<EmergencyActionsPage> {
+  bool _isStarting = false;
+
+  Future<void> _startEmergency(String type) async {
+    if (_isStarting) return;
+    setState(() => _isStarting = true);
+
+    try {
+      await backend.startEmergency(type: type);
+      if (!mounted) return;
+      Navigator.pushNamed(context, Routes.sosStatus);
+    } on BackendException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    } finally {
+      if (mounted) setState(() => _isStarting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +60,10 @@ class EmergencyActionsPage extends StatelessWidget {
             letter: 'S',
             title: 'SOS – Full Emergency',
             description:
-                'Alerts your guardians, the control room and nearby '
-                'volunteers. Shares live location and starts evidence '
-                'recording.',
+                'Creates an emergency alert, notifies your guardians and '
+                'starts location sharing for the alert.',
             color: AppColors.emergency,
-            onTap: () => Navigator.pushNamed(context, Routes.sosStatus),
+            onTap: _isStarting ? null : () => _startEmergency('sos'),
           ),
           const SizedBox(height: 12),
 
@@ -48,7 +74,9 @@ class EmergencyActionsPage extends StatelessWidget {
                 'Discreet emergency activation. No obvious alert on the '
                 'screen.',
             color: AppColors.warning,
-            onTap: () => Navigator.pushNamed(context, Routes.silentProtection),
+            onTap: _isStarting
+                ? null
+                : () => Navigator.pushNamed(context, Routes.silentProtection),
           ),
           const SizedBox(height: 12),
 
@@ -59,8 +87,20 @@ class EmergencyActionsPage extends StatelessWidget {
                 'Simulate an incoming call to leave an uncomfortable '
                 'situation.',
             color: AppColors.secondary,
-            onTap: () => Navigator.pushNamed(context, Routes.fakeCall),
+            onTap: _isStarting
+                ? null
+                : () => Navigator.pushNamed(context, Routes.fakeCall),
           ),
+          if (_isStarting) ...[
+            const SizedBox(height: 24),
+            const Center(child: CircularProgressIndicator()),
+            const SizedBox(height: 8),
+            const Text(
+              'Starting emergency alert...',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ],
         ],
       ),
     );
@@ -72,7 +112,7 @@ class _ActionCard extends StatelessWidget {
   final String title;
   final String description;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ActionCard({
     required this.letter,

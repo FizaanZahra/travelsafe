@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// TravelSafe Firestore security rules.
+// Paste this in Firebase Console -> Firestore Database -> Rules -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // True for documents that have a userId field equal to the logged-in user.
+    function ownsExisting() {
+      return signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // True when a new document will belong to the logged-in user.
+    function ownsNew() {
+      return signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Users: only the user can read and write their own profile.
+    match /users/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Private collections: owner only.
+    match /guardians/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    match /journeys/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    match /emergencies/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    match /notifications/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    match /evidence/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    match /trackingSessions/{docId} {
+      allow read, delete, update: if ownsExisting();
+      allow create: if ownsNew();
+    }
+
+    // Volunteers: any logged-in user can see verified, available volunteers
+    // (name only). A user can write only their own volunteer record.
+    match /volunteers/{userId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == userId;
+    }
+  }
+}

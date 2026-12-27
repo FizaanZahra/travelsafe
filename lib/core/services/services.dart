@@ -1,5 +1,11 @@
-import 'auth_service.dart';
+import 'backend.dart';
+import 'firebase_backend.dart';
+import 'mock_backend.dart';
 
-/// Single place to swap mock services with real API services.
-/// Backend lead owns this file.
-final AuthService authService = MockAuthService();
+/// The one backend used by all screens.
+/// main.dart decides which one: Firebase when configured, demo otherwise.
+late TravelSafeBackend backend;
+
+void initializeBackend({required bool useFirebase}) {
+  backend = useFirebase ? FirebaseBackend() : MockBackend();
+}

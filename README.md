@@ -12,12 +12,15 @@ This is a 6-member student project: 3 frontend members and 3 backend members.
 - Phase 0: planning and docs – done (see `docs/`).
 - Phase 1: GitHub + Flutter setup – done.
 - Phase 2: shared UI system – done (`lib/app/theme.dart`, `lib/core/widgets/`).
-- Phase 3: frontend screens with mock data – done.
-- Phase 5: backend API + database (Node.js + Express + SQLite) – done.
-- Phase 4 (frontend polish) and Phase 6 (connect the app to the API) are next.
+- Phase 3: frontend screens – done.
+- Firebase backend: Firebase Authentication + Cloud Firestore – connected
+  to all screens.
+- Android app id set to `com.travelsafe.app` for publishing.
+- The old Node.js + SQLite backend in `backend/` is not used by the app
+  any more. It stays in the repo for reference only.
 
-The app screens still use sample data from `lib/core/mock/`. The backend
-API is ready in `backend/`, but the app is not connected to it yet.
+Without Firebase keys the app runs in **demo mode** (sample data in memory,
+nothing saved). With `firebase.env.json` it uses the real Firebase project.
 
 ## How to run
 
@@ -26,8 +29,15 @@ Requirements: Flutter 3.47 (Dart 3.13) or newer.
 ```bash
 cd flutter_application_1
 flutter pub get
-flutter run -d chrome      # easy on Windows
-flutter run                # Android phone or emulator (needs Android SDK)
+
+# Demo mode (no Firebase keys needed)
+flutter run -d chrome
+
+# Real mode (after Firebase setup)
+flutter run -d chrome --dart-define-from-file=firebase.env.json
+
+# Android phone or emulator
+flutter run --dart-define-from-file=firebase.env.json
 ```
 
 Checks:
@@ -38,36 +48,43 @@ flutter test
 flutter build web
 ```
 
-## Run the backend
+## Setup Firebase (to save data and publish)
 
-```bash
-cd backend
-npm install
-cp .env.example .env   # then set JWT_SECRET in .env
-npm run seed           # optional demo data; prints demo email + password
-npm start              # API at http://127.0.0.1:3000
-npm test               # API tests
-```
+Follow [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) step by step.
+Short version:
 
-See [`backend/README.md`](backend/README.md) for details.
+1. Create a Firebase project, add the Android app `com.travelsafe.app`
+   and a Web app.
+2. Enable Authentication → Email/Password.
+3. Create Cloud Firestore and publish [`firestore.rules`](firestore.rules).
+4. Copy `firebase.env.example.json` to `firebase.env.json` and fill it.
+5. Run with `--dart-define-from-file=firebase.env.json`.
+
+## Publishing the Android app
+
+See [`docs/PUBLISHING.md`](docs/PUBLISHING.md): signing key, release
+bundle, Play Console steps.
 
 ## Folder structure
 
 ```
-backend/                    # Node.js + Express + SQLite API (separate team)
+firestore.rules             # Firestore security rules (paste in Firebase)
+firebase.env.example.json   # copy to firebase.env.json and fill
+backend/                    # old Node.js + SQLite API (not used any more)
 lib/
-├── main.dart                 # entry point only
+├── main.dart                 # starts Firebase, chooses backend, runs app
 ├── app/
 │   ├── app.dart              # MaterialApp
 │   ├── routes.dart           # all route names and page builders
 │   └── theme.dart            # colors, text, buttons, inputs, cards
 ├── core/
+│   ├── config/               # firebase_config.dart (reads dart-define)
 │   ├── constants/            # app_colors.dart, app_spacing.dart
-│   ├── services/             # auth_service.dart (mock now, API later)
+│   ├── services/             # backend.dart, firebase_backend.dart, mock_backend.dart
 │   ├── widgets/              # shared reusable widgets
 │   ├── utils/                # formatters.dart
-│   └── mock/                 # mock_user, mock_guardians, mock_journey, ...
-├── models/                   # user, guardian, journey, evidence_item, volunteer
+│   └── mock/                 # sample data for demo mode
+├── models/                   # user, guardian, journey, emergency_alert, evidence_item, volunteer
 └── features/
     ├── authentication/       # splash, login, register        (FE1)
     ├── guardians/            # guardian setup                 (FE1)
@@ -94,10 +111,12 @@ lib/
 
 ## Docs
 
+- [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) – Firebase project + keys + rules
+- [`docs/PUBLISHING.md`](docs/PUBLISHING.md) – Android release + Play Store steps
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) – full roadmap, ownership and workflow
-- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) – API contract (agreed format)
-- [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) – collections and fields
+- [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) – Firestore collections and fields
 - [`docs/TASK_BOARD.md`](docs/TASK_BOARD.md) – live status of every task
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) – old REST API contract (reference only)
 
 ## Important notes
 
