@@ -10,4 +10,5 @@ class AppColors {
   static const Color warning = Colors.orange;
   static const Color textPrimary = Colors.black87;
   static const Color textSecondary = Colors.black54;
+  static const Color border = Color(0xFFDDDDDD);
 }

@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
 class SafetyTimerPage extends StatefulWidget {
-  const SafetyTimerPage({super.key});
+  final int initialMinutes;
+
+  const SafetyTimerPage({super.key, this.initialMinutes = 30});
 
   @override
   State<SafetyTimerPage> createState() => _SafetyTimerPageState();
@@ -12,8 +14,14 @@ class SafetyTimerPage extends StatefulWidget {
 
 class _SafetyTimerPageState extends State<SafetyTimerPage> {
   Timer? _timer;
-  int _secondsRemaining = 30 * 60;
+  late int _secondsRemaining;
   bool _isRunning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _secondsRemaining = widget.initialMinutes * 60;
+  }
 
   String get _formattedTime {
     final minutes = _secondsRemaining ~/ 60;
@@ -42,7 +50,7 @@ class _SafetyTimerPageState extends State<SafetyTimerPage> {
   void _resetTimer() {
     _timer?.cancel();
     setState(() {
-      _secondsRemaining = 30 * 60;
+      _secondsRemaining = widget.initialMinutes * 60;
       _isRunning = false;
     });
   }

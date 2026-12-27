@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
-import 'caller_selection.dart';
 
 class FakeCallPage extends StatelessWidget {
   const FakeCallPage({super.key});
 
   void _selectCaller(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const CallerSelectionPage(),
-      ),
-    );
+    Navigator.pushNamed(context, Routes.callerSelection);
   }
 
   @override

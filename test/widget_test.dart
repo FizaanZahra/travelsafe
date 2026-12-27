@@ -1,30 +1,45 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/app/app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Splash page opens the login page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TravelSafeApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('TravelSafe'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('Login validates input and opens the home dashboard', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TravelSafeApp());
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    // Empty fields show errors.
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pump();
+    expect(find.text('Enter your email.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Valid input logs in with the mock service and opens the dashboard.
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'aarohi@example.com');
+    await tester.enterText(fields.at(1), 'demo1234');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello, Aarohi'), findsOneWidget);
+    expect(find.text('Emergency SOS'), findsOneWidget);
   });
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
-import 'incoming_call.dart';
 
 class CallerSelectionPage extends StatefulWidget {
   const CallerSelectionPage({super.key});
@@ -23,13 +23,10 @@ class _CallerSelectionPageState
   ];
 
   void _startFakeCall() {
-    Navigator.push(
+    Navigator.pushNamed(
       context,
-      MaterialPageRoute(
-        builder: (context) => IncomingCallPage(
-          callerName: selectedCaller,
-        ),
-      ),
+      Routes.incomingCall,
+      arguments: selectedCaller,
     );
   }
 

@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import '../../app/routes.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
+import '../../core/mock/mock_guardians.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
+import '../../models/guardian.dart';
+
+/// Purpose: choose the people who get alerts when the user needs help.
+/// Demo data starts with sample guardians. Real saving comes in Phase 6.
+class GuardianSetupPage extends StatefulWidget {
+  const GuardianSetupPage({super.key});
+
+  @override
+  State<GuardianSetupPage> createState() => _GuardianSetupPageState();
+}
+
+class _GuardianSetupPageState extends State<GuardianSetupPage> {
+  final List<Guardian> _guardians = List.of(mockGuardians);
+
+  Future<void> _addGuardian() async {
+    final nameController = TextEditingController();
+    final phoneController = TextEditingController();
+
+    final shouldAdd = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Add guardian'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Name',
+                  hintText: 'e.g. Mother',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone number'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+
+    final name = nameController.text.trim();
+    final phone = phoneController.text.trim();
+    nameController.dispose();
+    phoneController.dispose();
+
+    if (shouldAdd == true && name.isNotEmpty && phone.isNotEmpty) {
+      setState(() {
+        _guardians.add(
+          Guardian(
+            id: 'g${_guardians.length + 1}',
+            name: name,
+            relation: 'Guardian',
+            phone: phone,
+          ),
+        );
+      });
+    }
+  }
+
+  void _removeGuardian(int index) {
+    setState(() => _guardians.removeAt(index));
+  }
+
+  void _continueToHome() {
+    Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Guardian Setup')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Choose your trusted guardians',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Text(
+                'Guardians get your alerts and live location during an '
+                'emergency. You can change them later.',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: _guardians.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No guardians yet. Add at least one person you '
+                          'trust.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: _guardians.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final guardian = _guardians[index];
+                          return AppCard(
+                            padding: EdgeInsets.zero,
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: AppColors.primary.withValues(
+                                  alpha: 0.15,
+                                ),
+                                child: const Icon(
+                                  Icons.person,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                              title: Text(guardian.name),
+                              subtitle: Text(
+                                '${guardian.relation} • ${guardian.phone}',
+                              ),
+                              trailing: IconButton(
+                                tooltip: 'Remove',
+                                onPressed: () => _removeGuardian(index),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: AppColors.emergency,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Add Guardian',
+                icon: Icons.person_add_alt_1,
+                filled: false,
+                onPressed: _addGuardian,
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Continue to Home',
+                icon: Icons.arrow_forward,
+                onPressed: _continueToHome,
+              ),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  onPressed: _continueToHome,
+                  child: const Text('Skip for now'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

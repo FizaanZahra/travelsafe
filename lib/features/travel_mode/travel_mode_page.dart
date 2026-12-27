@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
-import '../emergency/emergency_actions_page.dart';
+import '../../app/routes.dart';
 
 class TravelModePage extends StatefulWidget {
   const TravelModePage({super.key});
@@ -30,22 +30,15 @@ class _TravelModePageState extends State<TravelModePage> {
   }
 
   void _startTimer() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Safety timer started for $safetyMinutes minutes',
-        ),
-      ),
+    Navigator.pushNamed(
+      context,
+      Routes.safetyTimer,
+      arguments: safetyMinutes,
     );
   }
 
   void _openEmergencyActions() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const EmergencyActionsPage(),
-      ),
-    );
+    Navigator.pushNamed(context, Routes.emergencyActions);
   }
 
   @override
