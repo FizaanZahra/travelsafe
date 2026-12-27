@@ -33,17 +33,23 @@ Update this file (or tell the Team Lead) when the status of a task changes.
 
 | Task | Owner | Branch | Main files | Status | Dependency |
 |------|-------|--------|------------|--------|------------|
-| Decide backend stack + database, write decision in ROADMAP | BE1–BE3 | develop (docs only) | `docs/ROADMAP.md` | TODO | none |
-| Auth + user + guardian APIs | BE1 | backend/member1 | backend project | TODO | stack decision |
-| Emergency, alerts, notifications, volunteer APIs | BE2 | backend/member2 | backend project | TODO | stack decision, auth |
-| Tracking, journeys, evidence, timer APIs | BE3 | backend/member3 | backend project | TODO | stack decision, auth |
+| Decide backend stack + database, write decision in ROADMAP | Team Lead | develop | `docs/ROADMAP.md` | COMPLETED | none |
+| Database schema, connection, seed data | Team Lead | develop | `backend/src/db/` | COMPLETED | stack decision |
+| Auth + user + guardian APIs | BE1 | develop (backend/member1) | `backend/src/routes/auth.routes.js`, `guardians.routes.js` | COMPLETED | schema |
+| Emergency, alerts, notifications, volunteer APIs | BE2 | develop (backend/member2) | `backend/src/routes/emergencies.routes.js`, `notifications.routes.js`, `volunteers.routes.js` | COMPLETED | schema |
+| Tracking, journeys, evidence, timer APIs | BE3 | develop (backend/member3) | `backend/src/routes/tracking.routes.js`, `journeys.routes.js`, `evidence.routes.js` | COMPLETED | schema |
+| API tests (11 tests, in-memory database) | Team Lead | develop | `backend/tests/api.test.js` | COMPLETED | routes |
+| Real SMS / push notifications | BE2 | backend/member2 | `notifications.routes.js` | TODO | SMS or push service |
+| Volunteer verification admin tool | BE2 | backend/member2 | backend | TODO | none |
+| Evidence retention cleanup job | BE3 | backend/member3 | backend | TODO | none |
 
 ## Phase 6–7 – integration
 
 | Task | Owner | Branch | Main files | Status | Dependency |
 |------|-------|--------|------------|--------|------------|
-| Replace mock auth with real API | FE1 + BE1 | frontend/member1 | `core/services/auth_service.dart` | TODO | auth API |
-| Replace mock guardians/journeys with API | FE1/FE3 + BE1/BE3 | their branches | feature files | TODO | APIs |
+| Add API client + token storage (replace mock services) | Lead + BE1 | develop | `lib/core/services/` | TODO | Phase 5 done |
+| Replace mock auth with real API | FE1 + BE1 | frontend/member1 | `features/authentication/`, `lib/core/services/auth_service.dart` | TODO | API client |
+| Replace mock guardians/journeys with API | FE1/FE3 + BE1/BE3 | their branches | feature files | TODO | API client |
 | SOS / Silent Protection call real emergency API | FE2 + BE2 | frontend/member2 | `features/emergency/` | TODO | emergency API |
 | Live location + map + permissions | FE3 + BE3 | frontend/member3 | `features/tracking/` | TODO | tracking API |
 | Evidence recording + secure upload | FE3 + BE3 | frontend/member3 | `features/evidence/` | TODO | evidence API, permissions |

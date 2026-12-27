@@ -13,10 +13,11 @@ This is a 6-member student project: 3 frontend members and 3 backend members.
 - Phase 1: GitHub + Flutter setup – done.
 - Phase 2: shared UI system – done (`lib/app/theme.dart`, `lib/core/widgets/`).
 - Phase 3: frontend screens with mock data – done.
-- Phase 4 to Phase 11: see `docs/ROADMAP.md`.
+- Phase 5: backend API + database (Node.js + Express + SQLite) – done.
+- Phase 4 (frontend polish) and Phase 6 (connect the app to the API) are next.
 
-The app runs in **demo mode**. All screens use sample data from
-`lib/core/mock/`. No backend is connected yet.
+The app screens still use sample data from `lib/core/mock/`. The backend
+API is ready in `backend/`, but the app is not connected to it yet.
 
 ## How to run
 
@@ -37,9 +38,23 @@ flutter test
 flutter build web
 ```
 
+## Run the backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # then set JWT_SECRET in .env
+npm run seed           # optional demo data; prints demo email + password
+npm start              # API at http://127.0.0.1:3000
+npm test               # API tests
+```
+
+See [`backend/README.md`](backend/README.md) for details.
+
 ## Folder structure
 
 ```
+backend/                    # Node.js + Express + SQLite API (separate team)
 lib/
 ├── main.dart                 # entry point only
 ├── app/

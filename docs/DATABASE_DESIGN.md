@@ -1,7 +1,11 @@
 # TravelSafe Database Design
 
-Database technology is not decided yet. This document lists the collections
-(tables), fields and rules. The backend team owns every collection.
+Database: **SQLite** (file `backend/data/travelsafe.sqlite`). The tables are
+created by `backend/src/db/schema.sql`. Table names are the same as the
+collection names below, and column names match the API JSON.
+
+This document lists the tables, fields and rules. The backend team owns
+every table.
 
 Security rules for all collections:
 
@@ -76,6 +80,20 @@ Security rules for all collections:
 | available | bool | yes | default false |
 | lastLocation | {lat, lng} | no | used only for nearby search |
 | updatedAt | timestamp | yes | |
+
+### tracking_sessions (owner: BE3)
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| id | string | yes | also used in the share link |
+| userId | string | yes | index |
+| journeyId | string | no | links to journeys.id |
+| emergencyId | string | no | links to emergencies.id |
+| sharing | bool | yes | default true; false stops sharing |
+| startedAt | timestamp | yes | |
+| lastLat, lastLng | number | no | last shared location |
+| lastAccuracyMeters | number | no | |
+| lastLocationAt | timestamp | no | |
 
 ### journeys (owner: BE3)
 

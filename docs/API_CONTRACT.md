@@ -1,8 +1,11 @@
 # TravelSafe API Contract
 
-This contract is a proposal. The backend team must agree to it before Phase 6
-integration. If any format changes, update this file and tell the frontend
-owners.
+Status: **implemented** in `backend/` (Phase 5). The backend tests in
+`backend/tests/api.test.js` check these formats. If any format changes,
+update this file and tell the frontend owners before Phase 6 integration.
+
+Base URL for local development: `http://127.0.0.1:3000` (Android emulator:
+`http://10.0.2.2:3000`).
 
 ## Common rules
 
