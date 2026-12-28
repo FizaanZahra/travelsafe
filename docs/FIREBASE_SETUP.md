@@ -19,9 +19,21 @@ data and does not save anything.
 1. In the project, click the Android icon (**Add app**).
 2. Android package name: `com.travelsafe.app` (must match exactly).
 3. Nickname: `TravelSafe Android`.
-4. Click **Register app**, then **Continue** through the next steps.
-5. You do **not** need to download `google-services.json` for this setup.
-   If you do download it, put it in `android/app/` (it is ignored by git).
+4. Click **Register app**.
+5. On the **Add Firebase SDK** page, download `google-services.json` and put
+   it in `android/app/google-services.json` (next to `build.gradle.kts`).
+   The file is ignored by git.
+6. You do **not** need to edit any Gradle file. The Google services plugin
+   is already added to `android/settings.gradle.kts` and
+   `android/app/build.gradle.kts`. You also do **not** need the Firebase BoM
+   or the `firebase-analytics` dependency: the Flutter packages
+   (`firebase_core`, `firebase_auth`, `cloud_firestore`) already include the
+   Android Firebase SDKs.
+7. Click **Continue** to finish.
+
+> If `android/app/google-services.json` is missing, the Android build stops
+> with the error "File google-services.json is missing". Download it and
+> place it at that path.
 
 ## Step 3 – Add the Web app (for Chrome testing)
 
